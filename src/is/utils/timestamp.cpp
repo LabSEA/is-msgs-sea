@@ -8,6 +8,10 @@ google::protobuf::Timestamp to_timestamp(system_clock::time_point const& tp) {
   auto nanos = duration_cast<nanoseconds>(tp.time_since_epoch()).count();
   timestamp.set_seconds(nanos / 1000000000);
   timestamp.set_nanos(nanos % 1000000000);
+  if (timestamp.nanos() < 0) {
+    timestamp.set_seconds(timestamp.seconds() - 1);
+    timestamp.set_nanos(timestamp.nanos() + 1000000000);
+  }
   return timestamp;
 }
 

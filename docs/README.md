@@ -54,6 +54,7 @@
     - [Image](#is-vision-Image)
     - [ImageFormat](#is-vision-ImageFormat)
     - [ImageSettings](#is-vision-ImageSettings)
+    - [Images](#is-vision-Images)
     - [ObjectAnnotation](#is-vision-ObjectAnnotation)
     - [ObjectAnnotations](#is-vision-ObjectAnnotations)
     - [PointAnnotation](#is-vision-PointAnnotation)
@@ -901,6 +902,21 @@ or referenced as an external resource.
 
 
 
+<a name="is-vision-Images"></a>
+
+### Images
+Lote de imagens na ordem definida pelo produtor, por exemplo a saída de um
+serviço de sincronização. Cada membro preserva seus metadados de aquisição.
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| images | [Image](#is-vision-Image) | repeated | Imagens do lote com seus próprios headers, sequências e origens de timestamp. |
+| header | [is.common.Header](#is-common-Header) | | Referência temporal do lote: o produtor preenche stamp com a captura mais recente entre os membros carimbados. Sem capturas carimbadas, stamp fica ausente. frame_id só é preenchido quando existe um frame de coordenadas comum ao lote. |
+| sequence | [uint64](#uint64) | optional | Sequência atribuída pelo produtor ao lote, independente das sequências individuais. Campo ausente e valor zero são distintos. |
+
+As convenções completas estão em [ROS_FIELDS.md](ROS_FIELDS.md). O produtor
+é responsável por selecionar os membros e preencher o header de referência.
+
 <a name="is-vision-ObjectAnnotation"></a>
 
 ### ObjectAnnotation
@@ -934,6 +950,8 @@ they are assumed to be in Space and a proper frame_id must be set.
 | objects | [ObjectAnnotation](#is-vision-ObjectAnnotation) | repeated | List of objects and their respective annotations. |
 | resolution | [Resolution](#is-vision-Resolution) |  | Original resolution of the image when annotation an image. |
 | frame_id | [int64](#int64) |  | Id of the frame of reference used to localize the vertices when annotating objects in space. |
+| header | [is.common.Header](#is-common-Header) | | Timestamp da observação e frame de coordenadas. Em detecções de imagens, copie o Image.header original, inclusive quando não há objetos. O frame_id numérico legado permanece independente. |
+| image_sequence | [uint64](#uint64) | optional | Image.sequence de origem, quando conhecido, combinado com header.frame_id. Ausente quando desconhecido ou inaplicável; zero é válido. |
 
 
 

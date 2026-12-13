@@ -38,7 +38,7 @@ list(APPEND tests
 )
 
 # public
-find_package(Protobuf REQUIRED)
+find_package(Protobuf 3.20 REQUIRED)
 # private
 find_package(fmt REQUIRED)
 find_package(Boost REQUIRED COMPONENTS filesystem)

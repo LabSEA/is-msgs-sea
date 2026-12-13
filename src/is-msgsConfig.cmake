@@ -1,6 +1,6 @@
 include(CMakeFindDependencyMacro)
 
-find_dependency(Protobuf)
+find_dependency(Protobuf 3.20)
 find_dependency(Boost COMPONENTS filesystem)
 find_dependency(fmt)
 

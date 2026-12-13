@@ -3,7 +3,7 @@
 O pacote Python deste projeto se chama `is-msgs-sea` e é publicado automaticamente no PyPI pelo GitHub Actions.
 
 O pacote C++ se chama `is-msgs`. Python, Conan e CMake leem a mesma versão de
-`.version`; a release preparada neste checkout é `1.3.2`. O número da versão
+`.version`; a release preparada neste checkout é `1.4.0`. O número da versão
 do pacote é independente da dependência Protobuf de cada linguagem.
 
 ## Como funciona
@@ -29,7 +29,7 @@ Não é necessário criar um GitHub Release manualmente.
 Primeiro, atualize o arquivo `.version`. Por exemplo:
 
 ```text
-1.3.2
+1.4.0
 ```
 
 Revise as alterações e atualize o changelog e a documentação. Em um ambiente
@@ -45,7 +45,7 @@ python scripts/check_descriptor_compatibility.py --latest-release
 python scripts/generate_python.py
 git diff -- python/is_msgs
 python -m build
-twine check --strict dist/is_msgs_sea-1.3.2*
+twine check --strict dist/is_msgs_sea-1.4.0*
 ```
 
 O checker requer a tag upstream `v1.1.18`, obtida pela CI. A geração não deve
@@ -63,15 +63,15 @@ scripts e `AGENTS.md`. Confira o conteúdo preparado e envie a branch principal:
 ```bash
 git add -A
 git diff --cached --stat
-git commit -m "release: v1.3.2"
+git commit -m "release: v1.4.0"
 git push origin main
 ```
 
 Crie e envie uma tag com exatamente a mesma versão:
 
 ```bash
-git tag v1.3.2
-git push origin v1.3.2
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 O envio da tag iniciará automaticamente o workflow de publicação.
@@ -83,7 +83,7 @@ receita. O CMake usa esse mesmo valor em `project(VERSION ...)` e instala
 `is-msgsConfigVersion.cmake` para consumidores que exigem uma versão:
 
 ```cmake
-find_package(is-msgs 1.3.2 CONFIG REQUIRED)
+find_package(is-msgs 1.4.0 CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE is-msgs::is-msgs)
 ```
 
@@ -96,7 +96,7 @@ conan inspect . --format=json
 conan create . --user=is --channel=stable -b missing -o 'is-msgs/*:build_tests=True'
 ```
 
-O pacote será `is-msgs/1.3.2@is/stable`. O Protobuf C++ continua em 3.20.0.
+O pacote será `is-msgs/1.4.0@is/stable`. O Protobuf C++ continua em 3.20.0.
 O workflow PyPI não publica pacotes Conan; a distribuição C++ depende do
 servidor privado do laboratório.
 
@@ -111,10 +111,10 @@ Conan reduz o custo de recompilar dependências; a primeira execução pode demo
 
 ## Atualização das dependências C++ em uma release posterior
 
-A 1.3.2 preserva Protobuf 3.20.0, fmt 5.3.0 e Boost 1.80.0. A atualização
+A 1.4.0 preserva Protobuf 3.20.0, fmt 5.3.0 e Boost 1.80.0. A atualização
 de dependências deve começar após essa release, em uma branch própria:
 
-1. registrar os artefatos e fixtures binárias da 1.3.2 como referência;
+1. registrar os artefatos e fixtures binárias da 1.4.0 como referência;
 2. atualizar primeiro fmt e Boost, uma dependência por vez, mantendo os testes
    de build estático, compartilhado e consumo CMake/Conan;
 3. atualizar juntos o compilador e o runtime Protobuf C++, revisando as APIs
@@ -154,13 +154,13 @@ Depois que o workflow terminar, verifique:
 - a instalação em um ambiente limpo:
 
 ```bash
-python -m pip install is-msgs-sea==1.3.2
+python -m pip install is-msgs-sea==1.4.0
 ```
 
-Substitua `1.3.2` pela versão publicada.
+Substitua `1.4.0` pela versão publicada.
 
 ## Atenção às versões
 
-Uma versão já publicada não pode ser substituída no PyPI. Portanto, depois de publicar `1.3.2`, não tente publicar novamente a mesma versão com arquivos diferentes. Crie uma nova versão, como `1.3.3`.
+Uma versão já publicada não pode ser substituída no PyPI. Portanto, depois de publicar `1.4.0`, não tente publicar novamente a mesma versão com arquivos diferentes. Crie uma nova versão, como `1.4.1`.
 
 O workflow usa `skip-existing: true` para que uma reexecução não falhe quando os mesmos arquivos já estiverem publicados. Isso não substitui arquivos existentes; apenas permite que a execução prossiga.

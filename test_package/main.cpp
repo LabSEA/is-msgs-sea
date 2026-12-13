@@ -31,6 +31,27 @@ int main() {
       is::to_timestamp(std::chrono::system_clock::now());
   if (image.header().stamp().seconds() == 0) return 2;
 
+  is::vision::ObjectAnnotations annotations;
+  annotations.set_frame_id(42);
+  *annotations.mutable_header() = image.header();
+  if (annotations.has_image_sequence()) return 8;
+  annotations.set_image_sequence(0);
+  is::vision::Images images;
+  if (images.has_sequence()) return 9;
+  images.set_sequence(0);
+  *images.add_images() = image;
+  *images.mutable_header()->mutable_stamp() = image.header().stamp();
+  is::vision::Images decoded_images;
+  is::vision::ObjectAnnotations decoded_annotations;
+  if (!decoded_images.ParseFromString(images.SerializeAsString()) ||
+      decoded_images.images_size() != 1 || decoded_images.images(0).sequence() != 12 ||
+      !decoded_images.has_sequence() || decoded_images.sequence() != 0 ||
+      decoded_images.header().stamp().seconds() != image.header().stamp().seconds()) return 6;
+  if (!decoded_annotations.ParseFromString(annotations.SerializeAsString()) ||
+      decoded_annotations.frame_id() != 42 ||
+      !decoded_annotations.has_image_sequence() || decoded_annotations.image_sequence() != 0 ||
+      decoded_annotations.header().SerializeAsString() != image.header().SerializeAsString()) return 7;
+
   is::robot::Imu imu;
   imu.mutable_orientation()->set_w(1.0);
   is::ros::TFMessage transforms;

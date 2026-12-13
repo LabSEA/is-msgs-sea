@@ -29,6 +29,18 @@ message Image {
   TimestampSource timestamp_source = 5;
 }
 
+// A producer-ordered batch of images, for example from a synchronization service.
+// Each image retains its own acquisition header, sequence and timestamp source.
+message Images {
+  repeated Image images = 1;
+  // Batch reference time: the newest acquisition timestamp among the members.
+  // The producer fills this explicitly; omit stamp for an empty/unstamped batch.
+  // Set frame_id only if the batch has a common coordinate frame.
+  is.common.Header header = 2;
+  // Producer-assigned batch sequence. Omit when unknown; zero is a valid value.
+  optional uint64 sequence = 3;
+}
+
 // Origin of an image acquisition timestamp.
 enum TimestampSource {
   TIMESTAMP_SOURCE_UNSPECIFIED = 0;
@@ -181,6 +193,15 @@ message ObjectAnnotations {
 
   // Id of the frame of reference used to localize the vertices when annotating objects in space.
   int64 frame_id = 3;
+
+  // Observation timestamp and coordinate frame of the annotations. For image
+  // detections, copy the source Image.header, not the inference completion time.
+  // This also identifies observations with no detected objects. The legacy
+  // numeric frame_id remains independent; no conversion is performed.
+  is.common.Header header = 4;
+  // Source Image.sequence, when the producer is known to supply one.
+  // Omit when unknown; zero is a valid sequence. Scope it by header.frame_id.
+  optional uint64 image_sequence = 5;
 }
 
 /* Models keypoints present in the human body. */

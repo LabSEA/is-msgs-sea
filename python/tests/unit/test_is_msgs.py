@@ -14,6 +14,8 @@ from is_msgs.image_pb2 import (
     TIMESTAMP_SOURCE_GATEWAY_RECEIVE,
     CompressedImage,
     Image,
+    Images,
+    ObjectAnnotations,
     RawImage,
 )
 from is_msgs.power_pb2 import PowerInfo
@@ -26,6 +28,10 @@ def test_all_public_modules_import():
     assert CameraCalibration.DESCRIPTOR.full_name == "is.vision.CameraCalibration"
     assert PowerInfo.DESCRIPTOR.full_name == "is.common.PowerInfo"
     assert ROSMessage.DESCRIPTOR.full_name == "is.ros.ROSMessage"
+    assert Images.DESCRIPTOR.full_name == "is.vision.Images"
+    header_type = ObjectAnnotations.DESCRIPTOR.fields_by_name["header"].message_type
+    assert header_type is not None
+    assert header_type.full_name == "is.common.Header"
 
 
 def test_legacy_geometry_fields_and_numbers_are_preserved():

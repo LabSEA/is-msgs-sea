@@ -27,7 +27,7 @@ from is_msgs import validate_pb2 as is__msgs_dot_validate__pb2
 from is_msgs import common_pb2 as is__msgs_dot_common__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x13is_msgs/image.proto\x12\tis.vision\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x16is_msgs/validate.proto\x1a\x14is_msgs/common.proto\"\x9c\x01\n\x05Image\x12\x0e\n\x04\x64\x61ta\x18\x01 \x01(\x0cH\x00\x12\r\n\x03uri\x18\x02 \x01(\tH\x00\x12!\n\x06header\x18\x03 \x01(\x0b\x32\x11.is.common.Header\x12\x10\n\x08sequence\x18\x04 \x01(\x04\x12\x34\n\x10timestamp_source\x18\x05 \x01(\x0e\x32\x1a.is.vision.TimestampSourceB\t\n\x07\x63ontent\"\x9c\x01\n\x08RawImage\x12!\n\x06header\x18\x01 \x01(\x0b\x32\x11.is.common.Header\x12)\n\nresolution\x18\x02 \x01(\x0b\x32\x15.is.vision.Resolution\x12\x10\n\x08\x65ncoding\x18\x03 \x01(\t\x12\x14\n\x0cis_bigendian\x18\x04 \x01(\x08\x12\x0c\n\x04step\x18\x05 \x01(\r\x12\x0c\n\x04\x64\x61ta\x18\x06 \x01(\x0c\"e\n\x0f\x43ompressedImage\x12!\n\x06header\x18\x01 \x01(\x0b\x32\x11.is.common.Header\x12\x0e\n\x06\x66ormat\x18\x02 \x01(\t\x12\x1f\n\x05image\x18\x03 \x01(\x0b\x32\x10.is.vision.Image\"h\n\x0bImageFormat\x12\'\n\x06\x66ormat\x18\x01 \x01(\x0e\x32\x17.is.vision.ImageFormats\x12\x30\n\x0b\x63ompression\x18\x02 \x01(\x0b\x32\x1b.google.protobuf.FloatValue\")\n\x06Vertex\x12\t\n\x01x\x18\x01 \x01(\x02\x12\t\n\x01y\x18\x02 \x01(\x02\x12\t\n\x01z\x18\x03 \x01(\x02\"3\n\x0c\x42oundingPoly\x12#\n\x08vertices\x18\x01 \x03(\x0b\x32\x11.is.vision.Vertex\"+\n\nResolution\x12\x0e\n\x06height\x18\x01 \x01(\r\x12\r\n\x05width\x18\x02 \x01(\r\"3\n\nColorSpace\x12%\n\x05value\x18\x01 \x01(\x0e\x32\x16.is.vision.ColorSpaces\"\xb7\x01\n\rImageSettings\x12)\n\nresolution\x18\x01 \x01(\x0b\x32\x15.is.vision.Resolution\x12&\n\x06\x66ormat\x18\x02 \x01(\x0b\x32\x16.is.vision.ImageFormat\x12*\n\x0b\x63olor_space\x18\x03 \x01(\x0b\x32\x15.is.vision.ColorSpace\x12\'\n\x06region\x18\x04 \x01(\x0b\x32\x17.is.vision.BoundingPoly\"d\n\x0fPointAnnotation\x12\n\n\x02id\x18\x01 \x01(\x03\x12 \n\x05score\x18\x02 \x01(\x02\x42\x11\xba\xe9\xc0\x03\x0c\n\n\x1d\x00\x00\x80?-\x00\x00\x00\x00\x12#\n\x08position\x18\x03 \x01(\x0b\x32\x11.is.vision.Vertex\"\xbe\x01\n\x10ObjectAnnotation\x12\r\n\x05label\x18\x01 \x01(\t\x12\n\n\x02id\x18\x02 \x01(\x03\x12 \n\x05score\x18\x03 \x01(\x02\x42\x11\xba\xe9\xc0\x03\x0c\n\n\x1d\x00\x00\x80?-\x00\x00\x00\x00\x12\'\n\x06region\x18\x04 \x01(\x0b\x32\x17.is.vision.BoundingPoly\x12-\n\tkeypoints\x18\x05 \x03(\x0b\x32\x1a.is.vision.PointAnnotation\x12\x15\n\tembedding\x18\x06 \x03(\x02\x42\x02\x10\x01\"~\n\x11ObjectAnnotations\x12,\n\x07objects\x18\x01 \x03(\x0b\x32\x1b.is.vision.ObjectAnnotation\x12)\n\nresolution\x18\x02 \x01(\x0b\x32\x15.is.vision.Resolution\x12\x10\n\x08\x66rame_id\x18\x03 \x01(\x03*v\n\x0fTimestampSource\x12 \n\x1cTIMESTAMP_SOURCE_UNSPECIFIED\x10\x00\x12\x1b\n\x17TIMESTAMP_SOURCE_CAMERA\x10\x01\x12$\n TIMESTAMP_SOURCE_GATEWAY_RECEIVE\x10\x02*+\n\x0cImageFormats\x12\x07\n\x03PNG\x10\x00\x12\x08\n\x04JPEG\x10\x01\x12\x08\n\x04WebP\x10\x02*4\n\x0b\x43olorSpaces\x12\x07\n\x03RGB\x10\x00\x12\x08\n\x04GRAY\x10\x01\x12\t\n\x05YCbCr\x10\x02\x12\x07\n\x03HSV\x10\x03*\xd5\x02\n\x0eHumanKeypoints\x12\x1a\n\x16UNKNOWN_HUMAN_KEYPOINT\x10\x00\x12\x08\n\x04HEAD\x10\x01\x12\x08\n\x04NOSE\x10\x02\x12\x08\n\x04NECK\x10\x03\x12\x12\n\x0eRIGHT_SHOULDER\x10\x04\x12\x0f\n\x0bRIGHT_ELBOW\x10\x05\x12\x0f\n\x0bRIGHT_WRIST\x10\x06\x12\x11\n\rLEFT_SHOULDER\x10\x07\x12\x0e\n\nLEFT_ELBOW\x10\x08\x12\x0e\n\nLEFT_WRIST\x10\t\x12\r\n\tRIGHT_HIP\x10\n\x12\x0e\n\nRIGHT_KNEE\x10\x0b\x12\x0f\n\x0bRIGHT_ANKLE\x10\x0c\x12\x0c\n\x08LEFT_HIP\x10\r\x12\r\n\tLEFT_KNEE\x10\x0e\x12\x0e\n\nLEFT_ANKLE\x10\x0f\x12\r\n\tRIGHT_EYE\x10\x10\x12\x0c\n\x08LEFT_EYE\x10\x11\x12\r\n\tRIGHT_EAR\x10\x12\x12\x0c\n\x08LEFT_EAR\x10\x13\x12\t\n\x05\x43HEST\x10\x14*6\n\x0cObjectLabels\x12\x12\n\x0eUNKNOWN_OBJECT\x10\x00\x12\x12\n\x0eHUMAN_SKELETON\x10\x01\x42\x11\n\rcom.is.visionP\x01\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x13is_msgs/image.proto\x12\tis.vision\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x16is_msgs/validate.proto\x1a\x14is_msgs/common.proto\"\x9c\x01\n\x05Image\x12\x0e\n\x04\x64\x61ta\x18\x01 \x01(\x0cH\x00\x12\r\n\x03uri\x18\x02 \x01(\tH\x00\x12!\n\x06header\x18\x03 \x01(\x0b\x32\x11.is.common.Header\x12\x10\n\x08sequence\x18\x04 \x01(\x04\x12\x34\n\x10timestamp_source\x18\x05 \x01(\x0e\x32\x1a.is.vision.TimestampSourceB\t\n\x07\x63ontent\"q\n\x06Images\x12 \n\x06images\x18\x01 \x03(\x0b\x32\x10.is.vision.Image\x12!\n\x06header\x18\x02 \x01(\x0b\x32\x11.is.common.Header\x12\x15\n\x08sequence\x18\x03 \x01(\x04H\x00\x88\x01\x01\x42\x0b\n\t_sequence\"\x9c\x01\n\x08RawImage\x12!\n\x06header\x18\x01 \x01(\x0b\x32\x11.is.common.Header\x12)\n\nresolution\x18\x02 \x01(\x0b\x32\x15.is.vision.Resolution\x12\x10\n\x08\x65ncoding\x18\x03 \x01(\t\x12\x14\n\x0cis_bigendian\x18\x04 \x01(\x08\x12\x0c\n\x04step\x18\x05 \x01(\r\x12\x0c\n\x04\x64\x61ta\x18\x06 \x01(\x0c\"e\n\x0f\x43ompressedImage\x12!\n\x06header\x18\x01 \x01(\x0b\x32\x11.is.common.Header\x12\x0e\n\x06\x66ormat\x18\x02 \x01(\t\x12\x1f\n\x05image\x18\x03 \x01(\x0b\x32\x10.is.vision.Image\"h\n\x0bImageFormat\x12\'\n\x06\x66ormat\x18\x01 \x01(\x0e\x32\x17.is.vision.ImageFormats\x12\x30\n\x0b\x63ompression\x18\x02 \x01(\x0b\x32\x1b.google.protobuf.FloatValue\")\n\x06Vertex\x12\t\n\x01x\x18\x01 \x01(\x02\x12\t\n\x01y\x18\x02 \x01(\x02\x12\t\n\x01z\x18\x03 \x01(\x02\"3\n\x0c\x42oundingPoly\x12#\n\x08vertices\x18\x01 \x03(\x0b\x32\x11.is.vision.Vertex\"+\n\nResolution\x12\x0e\n\x06height\x18\x01 \x01(\r\x12\r\n\x05width\x18\x02 \x01(\r\"3\n\nColorSpace\x12%\n\x05value\x18\x01 \x01(\x0e\x32\x16.is.vision.ColorSpaces\"\xb7\x01\n\rImageSettings\x12)\n\nresolution\x18\x01 \x01(\x0b\x32\x15.is.vision.Resolution\x12&\n\x06\x66ormat\x18\x02 \x01(\x0b\x32\x16.is.vision.ImageFormat\x12*\n\x0b\x63olor_space\x18\x03 \x01(\x0b\x32\x15.is.vision.ColorSpace\x12\'\n\x06region\x18\x04 \x01(\x0b\x32\x17.is.vision.BoundingPoly\"d\n\x0fPointAnnotation\x12\n\n\x02id\x18\x01 \x01(\x03\x12 \n\x05score\x18\x02 \x01(\x02\x42\x11\xba\xe9\xc0\x03\x0c\n\n\x1d\x00\x00\x80?-\x00\x00\x00\x00\x12#\n\x08position\x18\x03 \x01(\x0b\x32\x11.is.vision.Vertex\"\xbe\x01\n\x10ObjectAnnotation\x12\r\n\x05label\x18\x01 \x01(\t\x12\n\n\x02id\x18\x02 \x01(\x03\x12 \n\x05score\x18\x03 \x01(\x02\x42\x11\xba\xe9\xc0\x03\x0c\n\n\x1d\x00\x00\x80?-\x00\x00\x00\x00\x12\'\n\x06region\x18\x04 \x01(\x0b\x32\x17.is.vision.BoundingPoly\x12-\n\tkeypoints\x18\x05 \x03(\x0b\x32\x1a.is.vision.PointAnnotation\x12\x15\n\tembedding\x18\x06 \x03(\x02\x42\x02\x10\x01\"\xd1\x01\n\x11ObjectAnnotations\x12,\n\x07objects\x18\x01 \x03(\x0b\x32\x1b.is.vision.ObjectAnnotation\x12)\n\nresolution\x18\x02 \x01(\x0b\x32\x15.is.vision.Resolution\x12\x10\n\x08\x66rame_id\x18\x03 \x01(\x03\x12!\n\x06header\x18\x04 \x01(\x0b\x32\x11.is.common.Header\x12\x1b\n\x0eimage_sequence\x18\x05 \x01(\x04H\x00\x88\x01\x01\x42\x11\n\x0f_image_sequence*v\n\x0fTimestampSource\x12 \n\x1cTIMESTAMP_SOURCE_UNSPECIFIED\x10\x00\x12\x1b\n\x17TIMESTAMP_SOURCE_CAMERA\x10\x01\x12$\n TIMESTAMP_SOURCE_GATEWAY_RECEIVE\x10\x02*+\n\x0cImageFormats\x12\x07\n\x03PNG\x10\x00\x12\x08\n\x04JPEG\x10\x01\x12\x08\n\x04WebP\x10\x02*4\n\x0b\x43olorSpaces\x12\x07\n\x03RGB\x10\x00\x12\x08\n\x04GRAY\x10\x01\x12\t\n\x05YCbCr\x10\x02\x12\x07\n\x03HSV\x10\x03*\xd5\x02\n\x0eHumanKeypoints\x12\x1a\n\x16UNKNOWN_HUMAN_KEYPOINT\x10\x00\x12\x08\n\x04HEAD\x10\x01\x12\x08\n\x04NOSE\x10\x02\x12\x08\n\x04NECK\x10\x03\x12\x12\n\x0eRIGHT_SHOULDER\x10\x04\x12\x0f\n\x0bRIGHT_ELBOW\x10\x05\x12\x0f\n\x0bRIGHT_WRIST\x10\x06\x12\x11\n\rLEFT_SHOULDER\x10\x07\x12\x0e\n\nLEFT_ELBOW\x10\x08\x12\x0e\n\nLEFT_WRIST\x10\t\x12\r\n\tRIGHT_HIP\x10\n\x12\x0e\n\nRIGHT_KNEE\x10\x0b\x12\x0f\n\x0bRIGHT_ANKLE\x10\x0c\x12\x0c\n\x08LEFT_HIP\x10\r\x12\r\n\tLEFT_KNEE\x10\x0e\x12\x0e\n\nLEFT_ANKLE\x10\x0f\x12\r\n\tRIGHT_EYE\x10\x10\x12\x0c\n\x08LEFT_EYE\x10\x11\x12\r\n\tRIGHT_EAR\x10\x12\x12\x0c\n\x08LEFT_EAR\x10\x13\x12\t\n\x05\x43HEST\x10\x14*6\n\x0cObjectLabels\x12\x12\n\x0eUNKNOWN_OBJECT\x10\x00\x12\x12\n\x0eHUMAN_SKELETON\x10\x01\x42\x11\n\rcom.is.visionP\x01\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -41,38 +41,40 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_OBJECTANNOTATION'].fields_by_name['score']._serialized_options = b'\272\351\300\003\014\n\n\035\000\000\200?-\000\000\000\000'
   _globals['_OBJECTANNOTATION'].fields_by_name['embedding']._loaded_options = None
   _globals['_OBJECTANNOTATION'].fields_by_name['embedding']._serialized_options = b'\020\001'
-  _globals['_TIMESTAMPSOURCE']._serialized_start=1442
-  _globals['_TIMESTAMPSOURCE']._serialized_end=1560
-  _globals['_IMAGEFORMATS']._serialized_start=1562
-  _globals['_IMAGEFORMATS']._serialized_end=1605
-  _globals['_COLORSPACES']._serialized_start=1607
-  _globals['_COLORSPACES']._serialized_end=1659
-  _globals['_HUMANKEYPOINTS']._serialized_start=1662
-  _globals['_HUMANKEYPOINTS']._serialized_end=2003
-  _globals['_OBJECTLABELS']._serialized_start=2005
-  _globals['_OBJECTLABELS']._serialized_end=2059
+  _globals['_TIMESTAMPSOURCE']._serialized_start=1641
+  _globals['_TIMESTAMPSOURCE']._serialized_end=1759
+  _globals['_IMAGEFORMATS']._serialized_start=1761
+  _globals['_IMAGEFORMATS']._serialized_end=1804
+  _globals['_COLORSPACES']._serialized_start=1806
+  _globals['_COLORSPACES']._serialized_end=1858
+  _globals['_HUMANKEYPOINTS']._serialized_start=1861
+  _globals['_HUMANKEYPOINTS']._serialized_end=2202
+  _globals['_OBJECTLABELS']._serialized_start=2204
+  _globals['_OBJECTLABELS']._serialized_end=2258
   _globals['_IMAGE']._serialized_start=113
   _globals['_IMAGE']._serialized_end=269
-  _globals['_RAWIMAGE']._serialized_start=272
-  _globals['_RAWIMAGE']._serialized_end=428
-  _globals['_COMPRESSEDIMAGE']._serialized_start=430
-  _globals['_COMPRESSEDIMAGE']._serialized_end=531
-  _globals['_IMAGEFORMAT']._serialized_start=533
-  _globals['_IMAGEFORMAT']._serialized_end=637
-  _globals['_VERTEX']._serialized_start=639
-  _globals['_VERTEX']._serialized_end=680
-  _globals['_BOUNDINGPOLY']._serialized_start=682
-  _globals['_BOUNDINGPOLY']._serialized_end=733
-  _globals['_RESOLUTION']._serialized_start=735
-  _globals['_RESOLUTION']._serialized_end=778
-  _globals['_COLORSPACE']._serialized_start=780
-  _globals['_COLORSPACE']._serialized_end=831
-  _globals['_IMAGESETTINGS']._serialized_start=834
-  _globals['_IMAGESETTINGS']._serialized_end=1017
-  _globals['_POINTANNOTATION']._serialized_start=1019
-  _globals['_POINTANNOTATION']._serialized_end=1119
-  _globals['_OBJECTANNOTATION']._serialized_start=1122
-  _globals['_OBJECTANNOTATION']._serialized_end=1312
-  _globals['_OBJECTANNOTATIONS']._serialized_start=1314
-  _globals['_OBJECTANNOTATIONS']._serialized_end=1440
+  _globals['_IMAGES']._serialized_start=271
+  _globals['_IMAGES']._serialized_end=384
+  _globals['_RAWIMAGE']._serialized_start=387
+  _globals['_RAWIMAGE']._serialized_end=543
+  _globals['_COMPRESSEDIMAGE']._serialized_start=545
+  _globals['_COMPRESSEDIMAGE']._serialized_end=646
+  _globals['_IMAGEFORMAT']._serialized_start=648
+  _globals['_IMAGEFORMAT']._serialized_end=752
+  _globals['_VERTEX']._serialized_start=754
+  _globals['_VERTEX']._serialized_end=795
+  _globals['_BOUNDINGPOLY']._serialized_start=797
+  _globals['_BOUNDINGPOLY']._serialized_end=848
+  _globals['_RESOLUTION']._serialized_start=850
+  _globals['_RESOLUTION']._serialized_end=893
+  _globals['_COLORSPACE']._serialized_start=895
+  _globals['_COLORSPACE']._serialized_end=946
+  _globals['_IMAGESETTINGS']._serialized_start=949
+  _globals['_IMAGESETTINGS']._serialized_end=1132
+  _globals['_POINTANNOTATION']._serialized_start=1134
+  _globals['_POINTANNOTATION']._serialized_end=1234
+  _globals['_OBJECTANNOTATION']._serialized_start=1237
+  _globals['_OBJECTANNOTATION']._serialized_end=1427
+  _globals['_OBJECTANNOTATIONS']._serialized_start=1430
+  _globals['_OBJECTANNOTATIONS']._serialized_end=1639
 # @@protoc_insertion_point(module_scope)

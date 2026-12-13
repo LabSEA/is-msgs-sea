@@ -140,3 +140,38 @@ def test_new_required_field_is_rejected_and_empty_baseline_is_error(script):
     assert any("required field added" in error for error in checker.compare_descriptors(old, new))
     with pytest.raises(ValueError, match="baseline"):
         checker.compare_descriptors(dp.FileDescriptorSet(), new)
+
+
+@pytest.mark.parametrize("kind", ["message_type", "enum_type", "extension", "service"])
+def test_symbol_moved_to_another_file_breaks_generated_imports(script, kind):
+    checker = script("check_descriptor_compatibility")
+    old = surface()
+    new = deepcopy(old)
+    destination = new.file.add(
+        name="is/msgs/moved.proto", package="is.example", syntax="proto3"
+    )
+    getattr(destination, kind).add().CopyFrom(getattr(new.file[0], kind)[0])
+    del getattr(new.file[0], kind)[0]
+    assert any("moved" in error for error in checker.compare_descriptors(old, new))
+
+
+def test_enum_alias_reordering_changes_json_canonical_name(script):
+    checker = script("check_descriptor_compatibility")
+    old = surface()
+    enum = old.file[0].enum_type[0]
+    enum.options.allow_alias = True
+    enum.value.add(name="ALIAS", number=1)
+    new = deepcopy(old)
+    values = new.file[0].enum_type[0].value
+    values[1].name, values[2].name = values[2].name, values[1].name
+    assert any("canonical" in error for error in checker.compare_descriptors(old, new))
+
+
+def test_message_set_encoding_change_is_rejected(script):
+    checker = script("check_descriptor_compatibility")
+    old = dp.FileDescriptorSet()
+    proto = old.file.add(name="is/msgs/legacy.proto", package="is.example", syntax="proto2")
+    proto.message_type.add(name="LegacySet").extension_range.add(start=4, end=536870912)
+    new = deepcopy(old)
+    new.file[0].message_type[0].options.message_set_wire_format = True
+    assert any("message_set" in error for error in checker.compare_descriptors(old, new))

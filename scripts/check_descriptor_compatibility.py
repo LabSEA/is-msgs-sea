@@ -77,6 +77,7 @@ class Surface:
     enums: dict = field(default_factory=dict)
     extensions: dict = field(default_factory=dict)
     services: dict = field(default_factory=dict)
+    locations: dict = field(default_factory=dict)
 
 
 def _surface(descriptor_set):
@@ -86,10 +87,13 @@ def _surface(descriptor_set):
         for message in messages:
             name = f"{prefix}.{message.name}".lstrip(".")
             surface.messages[name] = (message, proto.syntax or "proto2")
+            surface.locations[("message", name)] = proto.name
             for enum in message.enum_type:
                 surface.enums[f"{name}.{enum.name}"] = enum
+                surface.locations[("enum", f"{name}.{enum.name}")] = proto.name
             for extension in message.extension:
                 surface.extensions[f"{name}.{extension.name}"] = (extension, message, proto)
+                surface.locations[("extension", f"{name}.{extension.name}")] = proto.name
             visit(name, message.nested_type, proto)
 
     for proto in descriptor_set.file:
@@ -100,15 +104,21 @@ def _surface(descriptor_set):
         surface.files[proto.name] = proto
         visit(proto.package, proto.message_type, proto)
         for enum in proto.enum_type:
-            surface.enums[f"{proto.package}.{enum.name}".lstrip(".")] = enum
+            name = f"{proto.package}.{enum.name}".lstrip(".")
+            surface.enums[name] = enum
+            surface.locations[("enum", name)] = proto.name
         for extension in proto.extension:
-            surface.extensions[f"{proto.package}.{extension.name}".lstrip(".")] = (
+            name = f"{proto.package}.{extension.name}".lstrip(".")
+            surface.extensions[name] = (
                 extension,
                 None,
                 proto,
             )
+            surface.locations[("extension", name)] = proto.name
         for service in proto.service:
-            surface.services[f"{proto.package}.{service.name}".lstrip(".")] = service
+            name = f"{proto.package}.{service.name}".lstrip(".")
+            surface.services[name] = service
+            surface.locations[("service", name)] = proto.name
     return surface
 
 
@@ -178,6 +188,11 @@ def compare_descriptors(old_set, new_set):
     if not old.files:
         raise ValueError("baseline contains no owned schema files")
     errors = []
+    for symbol, old_file in old.locations.items():
+        new_file = new.locations.get(symbol)
+        if new_file is not None and new_file != old_file:
+            kind, name = symbol
+            errors.append(f"{kind} moved between files: {name} ({old_file} -> {new_file})")
     file_options = (
         "java_package",
         "java_outer_classname",
@@ -223,6 +238,8 @@ def compare_descriptors(old_set, new_set):
         current, new_syntax = entry
         if previous.options.map_entry != current.options.map_entry:
             errors.append(f"map entry changed: {name}")
+        if previous.options.message_set_wire_format != current.options.message_set_wire_format:
+            errors.append(f"message_set wire format changed: {name}")
         _check_reservations(name, previous, current, errors)
         if not _ranges_cover(previous.extension_range, current.extension_range):
             errors.append(f"extension ranges removed: {name}")
@@ -262,6 +279,17 @@ def compare_descriptors(old_set, new_set):
         for item in previous.value:
             if values.get(item.name) != item.number:
                 errors.append(f"enum value changed or removed: {name}.{item.name}")
+        # The first alias for each number is used by JSON/TextFormat printers.
+        def canonical_names(enum):
+            result = {}
+            for item in enum.value:
+                result.setdefault(item.number, item.name)
+            return result
+
+        current_names = canonical_names(current)
+        for number, canonical in canonical_names(previous).items():
+            if number in current_names and current_names[number] != canonical:
+                errors.append(f"enum canonical name changed: {name}.{canonical} ({number})")
         if (
             previous.value
             and current.value

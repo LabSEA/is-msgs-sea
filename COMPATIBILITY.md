@@ -27,10 +27,26 @@ reservadas; remoções pertencem a uma major com revisão de migração. Reserva
 podem ser ampliadas. Opções customizadas de validação exigem revisão semântica
 separada: mudar uma regra não é uma mudança de formato binário.
 
+O checker também preserva o arquivo de origem de messages, enums, extensões e
+serviços, incluindo símbolos aninhados. Mover um símbolo pode quebrar imports
+Python e includes C++ mesmo preservando seu FQN e seus bytes. Um plano com
+`import public` exige revisão explícita das APIs de cada linguagem; o checker
+conservador continua rejeitando a movimentação. Em enums com aliases, adicionar
+um alias ao final é permitido; trocar o primeiro nome de um número existente
+muda sua representação canônica em JSON/TextFormat e é rejeitado. A opção
+proto2 `message_set_wire_format` também deve permanecer estável.
+
 A lista de schemas de Python e C++ é `src/schema_manifest.txt`. Ao adicionar um
 schema, atualize esse manifesto; a geração falha se houver drift. A geração só
 substitui artefatos após sucesso do protoc e usa replace atômico por arquivo;
 ela não é uma transação de todo o diretório sob interrupção do sistema.
+
+Desde a 1.4.0, as sequências novas de `Images` e `ObjectAnnotations` usam
+`optional uint64` de proto3. Presença não significa obrigatoriedade: ausência
+e valor zero são distintos. O campo legado `Image.sequence` mantém sua
+semântica anterior. O CMake exige Protobuf C++ >=3.20, alinhado à versão
+3.20.0 fixada pelo Conan; a matriz CMake usa Ubuntu 24.04 para oferecer um
+compilador nativo com suporte a esses campos opcionais.
 
 Para comparar outra referência Git local, use
 `python scripts/check_descriptor_compatibility.py --baseline-ref <ref>`.

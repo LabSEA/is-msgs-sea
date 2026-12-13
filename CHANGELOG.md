@@ -1,5 +1,27 @@
 # Registro de alterações
 
+## 1.4.0
+
+- Adiciona `ObjectAnnotations.header` com o timestamp da observação e o frame
+  de coordenadas, preservando os campos e tags existentes.
+- Adiciona `Images` com uma lista de `Image` e um header de referência do lote,
+  preservando os metadados e timestamps de cada imagem.
+- Acrescenta sequências opcionais com presença explícita: `Images.sequence`
+  identifica o lote e `ObjectAnnotations.image_sequence` referencia a imagem
+  de origem. Zero é um valor válido, distinto de campo ausente.
+- Declara Protobuf C++ >=3.20 no CMake, conforme a receita Conan, e usa Ubuntu
+  24.04 no job CMake para compilar os campos proto3 opcionais.
+- Adiciona `ProtobufReader.read_next()` para substituir registros sem acumular
+  campos, preservando o destino em EOF ou erro. `next()` mantém o merge legado.
+- Detecta registros truncados, streams fechados, tamanhos excessivos e falhas
+  de leitura, serialização e escrita; normaliza timestamps anteriores a 1970.
+- Protege a localização dos símbolos Protobuf por arquivo no checker, evitando
+  aprovar mudanças que preservam FQNs mas quebram imports de código gerado.
+- Detecta mudança do nome canônico de aliases de enums em JSON/TextFormat e
+  mudança da codificação MessageSet de mensagens proto2.
+- Acrescenta regressões de compatibilidade e presença de sequência zero,
+  incluindo consumo dos novos schemas em Python e C++.
+
 ## 1.3.2
 
 - Executa testes com codegen na CI e compara descritores com a última release

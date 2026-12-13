@@ -34,7 +34,11 @@ struct ProtobufReader {
 
   ProtobufReader(std::string const& filename);
   ~ProtobufReader();
+  // Legacy operation: merge the next record into the supplied message.
   bool next(google::protobuf::Message* message);
+  // Replace the supplied message only after a complete record is parsed.
+  // Both methods return false only at clean EOF; malformed records throw.
+  bool read_next(google::protobuf::Message* message);
   void close();
 };
 

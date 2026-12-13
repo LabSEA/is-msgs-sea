@@ -28,6 +28,9 @@
   `grpcio-tools==1.69.0`. Para geração local, use Python 3.12 ou 3.13.
 - A receita C++ usa C++11 e Protobuf 3.20.0. O número da release do pacote é
   compartilhado entre linguagens; versões dos runtimes Protobuf são independentes.
+- O CMake exige Protobuf >=3.20. Preserve a presença dos novos `optional uint64`
+  em `Images.sequence` e `ObjectAnnotations.image_sequence`: zero é válido e
+  não deve ser confundido com ausência. Headers continuam opcionais.
 - Preserve unidades, covariâncias e buffers conforme `docs/ROS_FIELDS.md`.
 - JavaScript está sem suporte; não apresente os scripts Node como validados.
 

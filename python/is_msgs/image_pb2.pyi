@@ -104,6 +104,16 @@ class Image(_message.Message):
     timestamp_source: TimestampSource
     def __init__(self, data: _Optional[bytes] = ..., uri: _Optional[str] = ..., header: _Optional[_Union[_common_pb2.Header, _Mapping]] = ..., sequence: _Optional[int] = ..., timestamp_source: _Optional[_Union[TimestampSource, str]] = ...) -> None: ...
 
+class Images(_message.Message):
+    __slots__ = ("images", "header", "sequence")
+    IMAGES_FIELD_NUMBER: _ClassVar[int]
+    HEADER_FIELD_NUMBER: _ClassVar[int]
+    SEQUENCE_FIELD_NUMBER: _ClassVar[int]
+    images: _containers.RepeatedCompositeFieldContainer[Image]
+    header: _common_pb2.Header
+    sequence: int
+    def __init__(self, images: _Optional[_Iterable[_Union[Image, _Mapping]]] = ..., header: _Optional[_Union[_common_pb2.Header, _Mapping]] = ..., sequence: _Optional[int] = ...) -> None: ...
+
 class RawImage(_message.Message):
     __slots__ = ("header", "resolution", "encoding", "is_bigendian", "step", "data")
     HEADER_FIELD_NUMBER: _ClassVar[int]
@@ -207,11 +217,15 @@ class ObjectAnnotation(_message.Message):
     def __init__(self, label: _Optional[str] = ..., id: _Optional[int] = ..., score: _Optional[float] = ..., region: _Optional[_Union[BoundingPoly, _Mapping]] = ..., keypoints: _Optional[_Iterable[_Union[PointAnnotation, _Mapping]]] = ..., embedding: _Optional[_Iterable[float]] = ...) -> None: ...
 
 class ObjectAnnotations(_message.Message):
-    __slots__ = ("objects", "resolution", "frame_id")
+    __slots__ = ("objects", "resolution", "frame_id", "header", "image_sequence")
     OBJECTS_FIELD_NUMBER: _ClassVar[int]
     RESOLUTION_FIELD_NUMBER: _ClassVar[int]
     FRAME_ID_FIELD_NUMBER: _ClassVar[int]
+    HEADER_FIELD_NUMBER: _ClassVar[int]
+    IMAGE_SEQUENCE_FIELD_NUMBER: _ClassVar[int]
     objects: _containers.RepeatedCompositeFieldContainer[ObjectAnnotation]
     resolution: Resolution
     frame_id: int
-    def __init__(self, objects: _Optional[_Iterable[_Union[ObjectAnnotation, _Mapping]]] = ..., resolution: _Optional[_Union[Resolution, _Mapping]] = ..., frame_id: _Optional[int] = ...) -> None: ...
+    header: _common_pb2.Header
+    image_sequence: int
+    def __init__(self, objects: _Optional[_Iterable[_Union[ObjectAnnotation, _Mapping]]] = ..., resolution: _Optional[_Union[Resolution, _Mapping]] = ..., frame_id: _Optional[int] = ..., header: _Optional[_Union[_common_pb2.Header, _Mapping]] = ..., image_sequence: _Optional[int] = ...) -> None: ...

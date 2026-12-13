@@ -1,4 +1,5 @@
 #include "io.hpp"
+#include <limits>
 #include "boost/filesystem.hpp"
 #include "google/protobuf/text_format.h"
 #include "google/protobuf/util/json_util.h"
@@ -10,6 +11,7 @@ namespace fs = boost::filesystem;
 namespace gio = google::protobuf::io;
 
 void load(std::string const& filename, google::protobuf::Message* message) {
+  if (message == nullptr) { throw std::invalid_argument("message must not be null"); }
   auto path = fs::path{filename};
   auto file = std::ifstream{filename};
 
@@ -18,6 +20,7 @@ void load(std::string const& filename, google::protobuf::Message* message) {
   }
 
   std::string buffer((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+  if (file.bad()) { throw std::runtime_error("Failed to read message file"); }
 
   auto extension = path.extension().string();
 
@@ -44,9 +47,12 @@ void save(std::string const& filename, google::protobuf::Message const& message)
     google::protobuf::util::JsonPrintOptions options;
     options.add_whitespace = true;
     options.always_print_primitive_fields = true;
-    google::protobuf::util::MessageToJsonString(message, &data, options);
+    auto status = google::protobuf::util::MessageToJsonString(message, &data, options);
+    if (!status.ok()) { throw std::runtime_error{status.ToString()}; }
   } else if (extension == ".prototxt") {
-    google::protobuf::TextFormat::PrintToString(message, &data);
+    if (!google::protobuf::TextFormat::PrintToString(message, &data)) {
+      throw std::runtime_error("Failed to serialize prototxt");
+    }
   } else {
     throw std::runtime_error{fmt::format("Invalid file format '{}'", extension)};
   }
@@ -66,6 +72,7 @@ void save(std::string const& filename, google::protobuf::Message const& message)
 
   file << data;
   file.close();
+  if (file.fail()) { throw std::runtime_error("Failed to write message file"); }
 }
 
 ProtobufWriter::ProtobufWriter(std::string const& filename) : raw_output(nullptr) {
@@ -77,15 +84,22 @@ ProtobufWriter::ProtobufWriter(std::string const& filename) : raw_output(nullptr
 }
 
 ProtobufWriter::~ProtobufWriter() {
-  close();
+  // Explicit close() reports write/flush failures. Destruction must not throw,
+  // particularly while unwinding another exception.
+  try { close(); } catch (...) {}
 }
 
 void ProtobufWriter::insert(google::protobuf::Message const& message) {
-  auto size = message.ByteSize();
+  if (raw_output == nullptr) { throw std::runtime_error("ProtobufWriter is closed"); }
+  if (!message.IsInitialized()) { throw std::runtime_error("Message is not initialized"); }
+  auto size = message.ByteSizeLong();
+  if (size > static_cast<size_t>(std::numeric_limits<int>::max())) {
+    throw std::runtime_error("Message exceeds the supported record size");
+  }
   // We create a new coded stream for each message.  Don't worry, this is fast.
   google::protobuf::io::CodedOutputStream coded_output(raw_output);
   coded_output.WriteVarint32(size);
-  uint8_t* buffer = coded_output.GetDirectBufferForNBytesAndAdvance(size);
+  uint8_t* buffer = coded_output.GetDirectBufferForNBytesAndAdvance(static_cast<int>(size));
   if (buffer != nullptr) {
     // Optimization:  The message fits in one buffer, so use the faster
     // direct-to-array serialization path.
@@ -93,18 +107,23 @@ void ProtobufWriter::insert(google::protobuf::Message const& message) {
   } else {
     // Slightly-slower path when the message is multiple buffers.
     message.SerializeWithCachedSizes(&coded_output);
-    if (coded_output.HadError()) {
-      throw std::runtime_error{"Can not write serialized message on buffer."};
-    }
+  }
+  if (coded_output.HadError()) {
+    throw std::runtime_error{"Can not write serialized message on buffer."};
   }
 }
 
 void ProtobufWriter::close() {
+  if (raw_output == nullptr && !file.is_open()) { return; }
   if (raw_output != nullptr) {
     delete raw_output;
     raw_output = nullptr;
   }
-  if (file.is_open()) { file.close(); }
+  if (file.is_open()) {
+    file.flush();
+    file.close();
+  }
+  if (file.fail()) { throw std::runtime_error("Failed to flush ProtobufWriter"); }
 }
 
 ProtobufReader::ProtobufReader(std::string const& filename) : raw_input(nullptr) {
@@ -120,6 +139,8 @@ ProtobufReader::~ProtobufReader() {
 }
 
 bool ProtobufReader::next(google::protobuf::Message* message) {
+  if (message == nullptr) { throw std::invalid_argument("message must not be null"); }
+  if (raw_input == nullptr) { throw std::runtime_error("ProtobufReader is closed"); }
   // We create a new coded stream for each message.  Don't worry, this is fast,
   // and it makes sure the 64MB total size limit is imposed per-message rather
   // than on the whole stream.  (See the CodedInputStream interface for more
@@ -127,18 +148,34 @@ bool ProtobufReader::next(google::protobuf::Message* message) {
   google::protobuf::io::CodedInputStream coded_input(raw_input);
 
   uint32_t size;
-  if (!coded_input.ReadVarint32(&size)) { return false; }
-
-  // Tell the stream not to read beyond that size.
-  google::protobuf::io::CodedInputStream::Limit msg_limit = coded_input.PushLimit(size);
-  if (!message->MergeFromCodedStream(&coded_input)) {
-    throw std::runtime_error("Can't deserialize message");
-  } else if (!coded_input.ConsumedEntireMessage()) {
-    throw std::runtime_error("Failed to consume message");
+  if (!coded_input.ReadVarint32(&size)) {
+    if (coded_input.CurrentPosition() != 0 || file.bad()) {
+      throw std::runtime_error("Invalid or truncated record length");
+    }
+    return false;
+  }
+  if (size > static_cast<uint32_t>(std::numeric_limits<int>::max())) {
+    throw std::runtime_error("Record exceeds the supported size");
   }
 
-  // Release the limit
+  // Tell the stream not to read beyond that size.
+  auto msg_limit = coded_input.PushLimit(static_cast<int>(size));
+  auto parsed = message->MergeFromCodedStream(&coded_input);
+  auto complete = coded_input.ConsumedEntireMessage() && coded_input.BytesUntilLimit() == 0;
   coded_input.PopLimit(msg_limit);
+  if (!parsed) {
+    throw std::runtime_error("Can't deserialize message");
+  } else if (!complete) {
+    throw std::runtime_error("Failed to consume message");
+  }
+  return true;
+}
+
+bool ProtobufReader::read_next(google::protobuf::Message* message) {
+  if (message == nullptr) { throw std::invalid_argument("message must not be null"); }
+  std::unique_ptr<google::protobuf::Message> record(message->New());
+  if (!next(record.get())) { return false; }
+  message->CopyFrom(*record);
   return true;
 }
 
